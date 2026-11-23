@@ -1,7 +1,7 @@
 ---
 import HomeLogo from '../../components/HomeLogo.astro';
-// Listée depuis /creations. Capture(s) d'écran et vidéo(s) à ajouter par
-// Matthieu (voir sections commentées ci-dessous une fois les fichiers
+// Listée depuis /creations. Captures dans /public/cashnoisette/. Vidéo(s) à
+// ajouter par Matthieu (voir section commentée ci-dessous une fois les fichiers
 // disponibles dans /public : cashnoisette-feature.png,
 // cashnoisette-demo-free.mp4, cashnoisette-demo-pro.mp4).
 const features = [
@@ -17,6 +17,19 @@ const features = [
     title: '100 % local, 100 % privé',
     desc: 'Aucun compte, aucun serveur, aucune publicité. Vos données restent sur votre téléphone.',
   },
+];
+
+const screenshots = [
+  { file: 'bienvenue', title: 'Bienvenue', desc: 'Explorez avec des exemples, ou commencez directement à zéro.' },
+  { file: 'dashboard', title: 'Tableau de bord', desc: 'Dépenses, recettes, solde et anneaux de budget du mois en un coup d’œil.' },
+  { file: 'saisie', title: 'Saisie rapide', desc: 'Un clavier calculette pour noter une opération en quelques secondes.' },
+  { file: 'saisie-detail', title: 'Opération détaillée', desc: 'Catégorie, compte, pointage, bénéficiaire, récurrence et note.' },
+  { file: 'compte', title: 'Détail d’un compte', desc: 'Toutes les opérations avec le solde après chaque ligne.' },
+  { file: 'budgets', title: 'Budgets mensuels', desc: 'Un montant par catégorie, reconduit automatiquement chaque mois.' },
+  { file: 'analytique', title: 'Analytique (Pro)', desc: 'Répartition par catégorie, dépenses et recettes.' },
+  { file: 'courbes', title: 'Courbes (Pro)', desc: 'Suivez l’évolution de vos dépenses, avec le détail par catégorie.' },
+  { file: 'comparaison', title: 'Comparaison annuelle (Pro)', desc: 'Superposez vos années pour voir si vous dépensez plus ou moins.' },
+  { file: 'reglages', title: 'Réglages', desc: 'Comptes, budgets, catégories, récurrences et export CSV.' },
 ];
 ---
 
@@ -88,6 +101,29 @@ const features = [
         </div>
       </section>
 
+      <section class="screenshots">
+        <h2>Aperçu</h2>
+        <div class="carousel" data-carousel role="region" aria-roledescription="carrousel" aria-label="Captures d'écran de Cash Noisette">
+          <button type="button" class="car-btn car-prev" aria-label="Capture précédente" data-prev>‹</button>
+          <div class="car-track" data-track tabindex="0">
+            {screenshots.map((s, i) => (
+              <figure class="shot" aria-label={`${i + 1} sur ${screenshots.length}`}>
+                <img src={`/cashnoisette/${s.file}.jpg`} alt={`Cash Noisette — ${s.title}`} width="540" height="1170" loading={i < 3 ? 'eager' : 'lazy'} />
+                <figcaption>
+                  <strong>{s.title}</strong>
+                  <span>{s.desc}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <button type="button" class="car-btn car-next" aria-label="Capture suivante" data-next>›</button>
+        </div>
+        <div class="car-dots" data-dots aria-hidden="true">
+          {screenshots.map((_, i) => <span class="car-dot" data-dot={i}></span>)}
+        </div>
+        <p class="shots-note">Captures réalisées avec des données de démonstration.</p>
+      </section>
+
       <!-- Démos vidéo à ajouter une fois disponibles :
       <section class="videos">
         <h2>Démos</h2>
@@ -132,6 +168,36 @@ const features = [
         <p class="copy">© {new Date().getFullYear()} SquirrelLab</p>
       </footer>
     </main>
+
+    <script>
+      const root = document.querySelector('[data-carousel]');
+      if (root) {
+        const track = root.querySelector('[data-track]') as HTMLElement;
+        const slides = Array.from(track.children) as HTMLElement[];
+        const prev = root.querySelector('[data-prev]') as HTMLButtonElement;
+        const next = root.querySelector('[data-next]') as HTMLButtonElement;
+        const dots = Array.from(document.querySelectorAll('[data-dot]'));
+        const step = () => slides[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0');
+        const current = () => Math.round(track.scrollLeft / step());
+        const update = () => {
+          const max = track.scrollWidth - track.clientWidth - 2;
+          prev.disabled = track.scrollLeft <= 2;
+          next.disabled = track.scrollLeft >= max;
+          const atEnd = track.scrollLeft >= max;
+          const idx = atEnd ? slides.length - 1 : current();
+          dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        };
+        prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+        next.addEventListener('click', () => track.scrollBy({ left: step() }));
+        track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+        track.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+        });
+        window.addEventListener('resize', update);
+        update();
+      }
+    </script>
 
     <style is:global>
       :root {
@@ -251,6 +317,70 @@ const features = [
       }
       .feature h3 { margin: 0 0 0.5rem; font-size: 1rem; }
       .feature p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+      /* Screenshots */
+      .screenshots h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+      .carousel { position: relative; }
+      .car-track {
+        display: flex;
+        gap: 1.25rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        padding: 0.25rem 0;
+        outline-offset: 4px;
+      }
+      .car-track::-webkit-scrollbar { display: none; }
+      .shot {
+        flex: 0 0 calc((100% - 2 * 1.25rem) / 3);
+        scroll-snap-align: start;
+        margin: 0;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .car-btn {
+        position: absolute;
+        top: 38%;
+        z-index: 2;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        border: 1px solid var(--accent);
+        background: rgba(42, 27, 20, 0.85);
+        color: var(--fg);
+        font-size: 1.6rem;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s, opacity 0.15s;
+      }
+      .car-btn:hover { background: var(--accent); }
+      .car-btn[disabled] { opacity: 0; pointer-events: none; }
+      .car-prev { left: -0.6rem; }
+      .car-next { right: -0.6rem; }
+      .car-dots { display: flex; justify-content: center; gap: 0.5rem; margin: 0.9rem 0 0.75rem; }
+      .car-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.2s, transform 0.2s; }
+      .car-dot.active { background: var(--accent); transform: scale(1.3); }
+      .shot img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--border); }
+      .shot figcaption { padding: 0.75rem 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+      .shot figcaption strong { font-size: 0.9rem; }
+      .shot figcaption span { color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+      .shots-note { color: var(--muted); font-size: 0.8rem; margin: 0 0 2.5rem; }
+      @media (max-width: 700px) {
+        .shot { flex-basis: 62%; }
+        .car-track { gap: 0.75rem; }
+        .car-btn { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .car-track { scroll-behavior: auto; }
+      }
 
       /* Videos */
       .videos h2 { font-size: 1.25rem; margin: 0 0 1rem; }
