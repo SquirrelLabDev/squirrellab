@@ -18,7 +18,6 @@ const pieces = Object.entries(modules)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Pièces en bois façonnées par Matthieu Rancinan." />
     <link rel="icon" type="image/png" href="/logo.png" />
     <title>Travail du bois — Matthieu Rancinan</title>
@@ -38,7 +37,10 @@ const pieces = Object.entries(modules)
             <div class="speech-bubble">Bienvenue à l'atelier du bois&nbsp;!</div>
           </div>
         </div>
-        <p class="tagline">Quand le numérique prend l'air et sent bon le bois.</p>
+        <div class="tagline-row">
+          <p class="tagline">Quand le numérique prend l'air et sent bon le bois.</p>
+          <a class="contact" href="mailto:contact@squirrellab.fr?subject=Projet%20bois">Contactez-moi pour vos projets</a>
+        </div>
       </header>
 
       {pieces.length === 0 ? (
@@ -114,6 +116,9 @@ const pieces = Object.entries(modules)
       .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; margin-bottom: 0.5rem; }
       h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0; letter-spacing: -0.02em; }
       .tagline { color: var(--muted); font-size: 1.1rem; margin: 0; }
+      .tagline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+      .contact { color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.9rem; text-decoration: none; }
+      .contact:hover { background: var(--accent); color: var(--bg); }
       .squiggy-wrap { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
       .squiggy { display: block; width: 100px; height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4)); }
       .speech-bubble {
