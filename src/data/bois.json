@@ -1,3 +1,42 @@
 {
-  "_exemple.jpg": { "title": "Titre de la pièce", "wood": "Chêne", "year": "2026", "text": "Quelques mots sur la fabrication." }
+  "01-chat-toits-de-paris.jpg": {
+    "title": "Le chat et les toits de Paris",
+    "wood": "Contreplaqué",
+    "year": "2026",
+    "text": "Gravure laser très détaillée : une silhouette de chat qui contemple Paris depuis les toits.",
+    "credit": "Creatac",
+    "creditUrl": "https://www.atomm.com/@creatac",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr"
+  },
+  "02-tableau-de-noeuds.jpg": {
+    "title": "Tableau de nœuds",
+    "wood": "Contreplaqué",
+    "year": "2026",
+    "text": "Seize nœuds gravés, avec une zone d'entraînement pour s'exercer à la corde. Adapté à ma façon.",
+    "credit": "ChiltonLaser",
+    "creditUrl": "https://www.atomm.com/@ChiltonLaser",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr"
+  },
+  "03-boules-de-noel.jpg": {
+    "title": "Boules de Noël personnalisées",
+    "wood": "Contreplaqué",
+    "year": "2026",
+    "text": "Décorations gravées au prénom, dont une version en plusieurs couches.",
+    "credit": "Odd Essentials",
+    "creditUrl": "https://www.atomm.com/@OddEssentials",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr"
+  },
+  "04-boite-souvenirs.jpg": {
+    "title": "Boîte « Mes premiers souvenirs »",
+    "wood": "Contreplaqué",
+    "year": "2026",
+    "text": "Boîte à dos souple gravée, personnalisée pour un anniversaire. Réalisée avec un générateur de boîte.",
+    "credit": "nolinacreat",
+    "creditUrl": "https://www.atomm.com/@655960",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr"
+  }
 }

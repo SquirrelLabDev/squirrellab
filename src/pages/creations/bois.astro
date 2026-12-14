@@ -8,7 +8,7 @@ const pieces = Object.entries(modules)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, mod]) => {
     const file = path.split('/').pop()!;
-    const info = (meta as Record<string, { title?: string; wood?: string; year?: string; text?: string }>)[file] ?? {};
+    const info = (meta as Record<string, { title?: string; wood?: string; year?: string; text?: string; credit?: string; creditUrl?: string; license?: string; licenseUrl?: string }>)[file] ?? {};
     return { file, img: mod.default, ...info };
   });
 ---
@@ -52,11 +52,17 @@ const pieces = Object.entries(modules)
               <a href={p.img.src} class="thumb" data-caption={p.title ?? ''}>
                 <Image src={p.img} alt={p.title ?? 'Pièce en bois'} widths={[400, 800]} sizes="(max-width: 640px) 100vw, 380px" format="webp" quality={78} loading="lazy" />
               </a>
-              {(p.title || p.wood || p.year || p.text) && (
+              {(p.title || p.wood || p.year || p.text || p.credit) && (
                 <figcaption>
                   {p.title && <strong>{p.title}</strong>}
                   {(p.wood || p.year) && <span class="meta">{[p.wood, p.year].filter(Boolean).join(' · ')}</span>}
                   {p.text && <span class="txt">{p.text}</span>}
+                  {p.credit && (
+                    <span class="credit">
+                      Design : {p.creditUrl ? <a href={p.creditUrl} target="_blank" rel="noopener noreferrer">{p.credit}</a> : p.credit} sur Atomm
+                      {p.license && <> · {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a> : p.license}</>}
+                    </span>
+                  )}
                 </figcaption>
               )}
             </figure>
@@ -163,6 +169,9 @@ const pieces = Object.entries(modules)
       figcaption { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 1rem 1rem; }
       figcaption .meta { color: var(--accent); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
       figcaption .txt { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+      figcaption .credit { color: var(--muted); font-size: 0.75rem; line-height: 1.4; margin-top: 0.4rem; opacity: 0.85; }
+      figcaption .credit a { color: var(--accent); text-decoration: none; }
+      figcaption .credit a:hover { text-decoration: underline; }
       #lightbox { position: fixed; inset: 0; z-index: 300; background: rgba(20, 12, 8, 0.92); display: flex; align-items: center; justify-content: center; padding: 1rem; cursor: zoom-out; }
       #lightbox[hidden] { display: none; }
       #lb-img { max-width: 100%; max-height: 100%; border-radius: 8px; }
