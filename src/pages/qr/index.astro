@@ -85,8 +85,10 @@ import HomeLogo from '../../components/HomeLogo.astro';
     </main>
 
     <div id="scanner" class="scanner" role="dialog" aria-modal="true" aria-label="Scanner un QR code" hidden>
-      <video id="scan-video" class="scan-video" playsinline muted></video>
-      <div class="scan-frame" aria-hidden="true"></div>
+      <div class="scan-view">
+        <video id="scan-video" class="scan-video" playsinline muted></video>
+        <div id="scan-frame" class="scan-frame" aria-hidden="true"></div>
+      </div>
       <div class="scan-panel">
         <p id="scan-status" class="scan-status">Vise un QR code du jeu.</p>
         <div class="scan-actions">
@@ -176,6 +178,7 @@ import HomeLogo from '../../components/HomeLogo.astro';
 
       function showStep(data) {
         const { step, team } = data;
+        currentStepNumber = step.n;
         $('step-badge').textContent = `QR code n°${step.n} / ${step.total}`;
         $('step-title').textContent = step.title;
         $('step-text').textContent = step.text;
@@ -212,6 +215,7 @@ import HomeLogo from '../../components/HomeLogo.astro';
       }
 
       function showWrong(data) {
+        currentStepNumber = null;
         $('wrong-text').textContent = data.message;
         show('wrong');
         renderProgress(data.team);
@@ -251,6 +255,9 @@ import HomeLogo from '../../components/HomeLogo.astro';
       // ── Scanner intégré ───────────────────────────────────────────────────────
       let scan = null;
       let lastScanMessage = '';
+      let lastSeenAt = 0;
+      let currentStepNumber = null; // numéro de l'étape affichée, s'il est connu
+      const AIM_MESSAGE = 'Place un seul QR code dans le cadre.';
 
       function setScanStatus(message) {
         if (message === lastScanMessage) return;
@@ -267,6 +274,12 @@ import HomeLogo from '../../components/HomeLogo.astro';
 
       // Renvoie true quand le QR code lu est valide (le scan s'arrête alors).
       function handleScanned(text) {
+        // Rien dans le cadre : on efface le message précédent, qui ne parle plus de ce que voit la caméra.
+        if (!text) {
+          if (Date.now() - lastSeenAt > 1500) setScanStatus(AIM_MESSAGE);
+          return false;
+        }
+        lastSeenAt = Date.now();
         const target = parseGameTarget(text);
         if (!target) {
           setScanStatus("Ce n'est pas un QR code du jeu. Cherche-en un autre.");
@@ -277,7 +290,11 @@ import HomeLogo from '../../components/HomeLogo.astro';
           return false;
         }
         if (target.s === slug) {
-          setScanStatus("Tu es déjà sur ce QR code. Scanne-en un autre.");
+          setScanStatus(
+            currentStepNumber
+              ? `C'est le QR code n°${currentStepNumber}, déjà affiché. Vise le suivant.`
+              : 'C’est le QR code que tu viens de scanner. Vise-en un autre.',
+          );
           return false;
         }
         slug = target.s;
@@ -291,6 +308,7 @@ import HomeLogo from '../../components/HomeLogo.astro';
 
       async function openScanner() {
         lastScanMessage = '';
+        lastSeenAt = 0;
         setScanStatus('Démarrage de la caméra…');
         $('photo-label').hidden = true;
         $('scanner').hidden = false;
@@ -301,8 +319,7 @@ import HomeLogo from '../../components/HomeLogo.astro';
           return;
         }
         try {
-          scan = await startCameraScan($('scan-video'), handleScanned);
-          setScanStatus('Vise un QR code du jeu.');
+          scan = await startCameraScan($('scan-video'), $('scan-frame'), handleScanned);
         } catch {
           setScanStatus("Impossible d'utiliser la caméra (autorisation refusée ?). Prends le QR code en photo.");
           $('photo-label').hidden = false;
@@ -319,7 +336,7 @@ import HomeLogo from '../../components/HomeLogo.astro';
         try {
           const text = await decodePhoto(file);
           if (text) handleScanned(text);
-          else setScanStatus('Aucun QR code détecté. Rapproche-toi et réessaie.');
+          else setScanStatus('Aucun QR code détecté. Cadre un seul QR code, de près, et réessaie.');
         } catch {
           setScanStatus('Photo illisible. Réessaie.');
         }
@@ -463,12 +480,13 @@ import HomeLogo from '../../components/HomeLogo.astro';
       .scan-bar { margin-top: 1.5rem; }
       .scan-bar .btn { width: 100%; max-width: 360px; padding: 0.95rem 1.2rem; }
       .scanner { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; flex-direction: column; }
-      .scan-video { flex: 1; width: 100%; min-height: 0; object-fit: cover; background: #000; }
+      .scan-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+      .scan-video { width: 100%; height: 100%; object-fit: cover; background: #000; }
       .scan-frame {
-        position: absolute; top: 38%; left: 50%; width: min(70vw, 300px); aspect-ratio: 1; transform: translate(-50%, -50%);
+        position: absolute; top: 50%; left: 50%; width: min(70vw, 300px); aspect-ratio: 1; transform: translate(-50%, -50%);
         border: 3px solid var(--accent); border-radius: 18px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45); pointer-events: none;
       }
-      .scan-panel { background: var(--bg-card); border-top: 1px solid var(--border); padding: 1rem 1rem 1.4rem; text-align: center; }
+      .scan-panel { position: relative; background: var(--bg-card); border-top: 1px solid var(--border); padding: 1rem 1rem 1.4rem; text-align: center; }
       .scan-status { margin: 0 0 0.8rem; min-height: 2.6em; line-height: 1.4; }
       .scan-actions { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
       .scan-actions .btn { cursor: pointer; }

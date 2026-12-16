@@ -10,26 +10,37 @@ function loadDecoder() {
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-function decode(jsQR, source, sw, sh, maxSide, tryInverted) {
-  const scale = Math.min(1, maxSide / Math.max(sw, sh));
-  const w = Math.max(1, Math.round(sw * scale));
-  const h = Math.max(1, Math.round(sh * scale));
+// region : partie de l'image source à analyser (toute l'image par défaut).
+function decode(jsQR, source, sw, sh, maxSide, tryInverted, region = { x: 0, y: 0, w: sw, h: sh }) {
+  const scale = Math.min(1, maxSide / Math.max(region.w, region.h));
+  const w = Math.max(1, Math.round(region.w * scale));
+  const h = Math.max(1, Math.round(region.h * scale));
   canvas.width = w;
   canvas.height = h;
-  ctx.drawImage(source, 0, 0, w, h);
+  ctx.drawImage(source, region.x, region.y, region.w, region.h, 0, 0, w, h);
   const result = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {
     inversionAttempts: tryInverted ? 'attemptBoth' : 'dontInvert',
   });
   return result ? result.data : null;
 }
 
+// Zone de la vidéo située sous le cadre de visée (centré, vidéo en object-fit: cover), élargie par `margin`.
+// Analyser l'image entière ne marche pas : avec deux QR codes visibles, jsQR n'en lit souvent aucun.
+function aimedRegion(video, frame, margin) {
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  const cover = Math.max(video.clientWidth / vw, video.clientHeight / vh);
+  const side = Math.min(vw, vh, (frame.offsetWidth * margin) / cover);
+  return { x: (vw - side) / 2, y: (vh - side) / 2, w: side, h: side };
+}
+
 export function cameraSupported() {
   return Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 }
 
-// Démarre la caméra arrière sur `video` et appelle onText(texte) pour chaque QR code lu.
-// Si onText renvoie true, le scan s'arrête. Renvoie { stop }.
-export async function startCameraScan(video, onText) {
+// Démarre la caméra arrière sur `video` et appelle onText(texte) pour chaque QR code lu dans le cadre
+// `frame`, ou onText(null) quand il n'y en a pas. Si onText renvoie true, le scan s'arrête. Renvoie { stop }.
+export async function startCameraScan(video, frame, onText) {
   const jsQR = await loadDecoder();
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
@@ -49,11 +60,14 @@ export async function startCameraScan(video, onText) {
     video.srcObject = null;
   };
 
+  let ticks = 0;
   const tick = () => {
     if (stopped) return;
     if (video.readyState >= 2 && video.videoWidth > 0) {
-      const text = decode(jsQR, video, video.videoWidth, video.videoHeight, 720, false);
-      if (text && onText(text) === true) return stop();
+      // Une image sur deux, zone élargie : un QR tenu de très près déborde du cadre.
+      const margin = ticks++ % 2 ? 1.9 : 1.15;
+      const text = decode(jsQR, video, video.videoWidth, video.videoHeight, 720, false, aimedRegion(video, frame, margin));
+      if (onText(text) === true) return stop();
     }
     timer = setTimeout(tick, 150);
   };
