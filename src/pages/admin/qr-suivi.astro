@@ -180,7 +180,7 @@ import '../../styles/admin-qr.css';
           const title = (steps.find((x) => x.n === n) || {}).title;
           grid.appendChild(el('div', { class: s && s.restored ? 'restored' : '' },
             el('strong', {}, `Étape ${n}`), title ? ` · ${title}` : '', ' — ',
-            s ? `${fmtDateTime(s.at)}${s.durSec !== null && s.durSec !== undefined ? ` (+${fmtDuration(s.durSec)})` : ''}${s.restored ? ' · rétablie' : ''}` : 'pas encore'));
+            s ? (s.waived ? 'dispensée (étape ajoutée après son passage)' : `${fmtDateTime(s.at)}${s.durSec !== null && s.durSec !== undefined ? ` (+${fmtDuration(s.durSec)})` : ''}${s.restored ? ' · rétablie' : ''}`) : 'pas encore'));
         }
 
         const select = el('select', {}, Array.from({ length: data.total + 1 }, (_, i) =>

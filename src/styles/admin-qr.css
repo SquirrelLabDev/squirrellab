@@ -81,3 +81,4 @@ table.teams tr.detail td { background: var(--bg); }
 footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; }
 footer a { color: var(--muted); }
 .mini { font-size: 0.72rem; color: var(--muted); margin: 0.2rem 0 -0.2rem; }
+.pill-new { color: #7ec88a; border-color: #7ec88a; margin-top: 0.3rem; text-align: center; }

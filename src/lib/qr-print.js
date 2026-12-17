@@ -153,7 +153,7 @@ export function reportHtml({ gameName, total, teams, steps = [], focusCode = nul
       return `<tr>
         <td class="c">${n}</td>
         <td>${esc(stepInfo ? stepInfo.title : '')}</td>
-        <td class="c">${done ? esc(fmtDateTime(done.at)) : '—'}</td>
+        <td class="c">${done ? (done.waived ? 'dispensée' : esc(fmtDateTime(done.at))) : '—'}</td>
         <td class="c">${done && done.durSec !== null && done.durSec !== undefined ? esc(fmtDuration(done.durSec)) : '—'}</td>
       </tr>`;
     }).join('');

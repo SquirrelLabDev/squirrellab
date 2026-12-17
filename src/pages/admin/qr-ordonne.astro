@@ -79,6 +79,7 @@ Texte de l'étape...`}></textarea>
         <div id="entries" class="entries"></div>
 
         <div id="save-block" hidden>
+          <p id="edit-warning" class="help" hidden></p>
           <p class="help">
             Enregistrer publie la partie sur l'API. Modifier une partie en cours est possible, mais ne supprime pas d'étapes
             pendant que des équipes jouent. Les QR codes déjà imprimés restent valides.
@@ -95,6 +96,7 @@ Texte de l'étape...`}></textarea>
           <p class="help">Les QR codes pointent vers <span id="url-sample" class="mono"></span></p>
           <div class="actions-row">
             <button id="qr-btn" class="btn btn-secondary" type="button">Feuille de QR codes à imprimer</button>
+            <button id="qr-changed-btn" class="btn btn-secondary" type="button" hidden>Imprimer uniquement les QR modifiés</button>
             <button id="cheat-btn" class="btn btn-secondary" type="button">Cheat sheet organisateur</button>
             <a id="track-link" class="btn" href="/admin/qr-suivi">Suivre la partie →</a>
           </div>
@@ -116,6 +118,10 @@ Texte de l'étape...`}></textarea>
       let editing = null; // { id, isNew }
       let entries = []; // { title, text, source, hint }
       let saved = null; // jeu renvoyé par l'API après enregistrement (avec slugs et URLs)
+      let serverCount = 0; // nombre d'étapes déjà enregistrées sur l'API pour la partie éditée
+      let deletedExisting = 0; // étapes déjà enregistrées supprimées depuis le dernier enregistrement
+      let teamCount = 0;
+      let changed = []; // numéros de QR codes dont le contenu a changé au dernier enregistrement
       let idTouched = false;
 
       function setStatus(node, text, kind) {
@@ -208,8 +214,32 @@ Texte de l'étape...`}></textarea>
         $('print-block').hidden = true;
       }
 
+      function insertEntry(at) {
+        entries.splice(at, 0, { title: '', text: '', source: '', hint: '', fresh: true });
+        markDirty();
+        renderEntries();
+        const row = $('entries').querySelectorAll('.entry-row')[at];
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          row.querySelector('input').focus();
+        }
+      }
+
+      function removeEntry(idx) {
+        const entry = entries[idx];
+        const known = serverCount > 0 && !entry.fresh;
+        if (known && !confirm(`Supprimer l'étape n°${idx + 1} ? Toutes les suivantes seront renumérotées : il faudra réimprimer et recacher leurs QR codes.`)) return;
+        if (known) deletedExisting++;
+        entries.splice(idx, 1);
+        markDirty();
+        renderEntries();
+      }
+
       function renderEntries() {
         const box = clear($('entries'));
+        if (entries.length > 0) {
+          box.appendChild(el('div', {}, el('button', { class: 'btn btn-secondary btn-small', type: 'button', onclick: () => insertEntry(0) }, '+ Insérer une étape au début')));
+        }
         entries.forEach((entry, idx) => {
           const title = el('input', { value: entry.title, placeholder: 'Titre', oninput: (e) => { entry.title = e.target.value; markDirty(); } });
           const text = el('textarea', { rows: '3', placeholder: 'Texte', oninput: (e) => { entry.text = e.target.value; markDirty(); } });
@@ -217,7 +247,7 @@ Texte de l'étape...`}></textarea>
           const hint = el('input', { value: entry.hint, placeholder: 'Indice pour trouver le QR code suivant (optionnel)', oninput: (e) => { entry.hint = e.target.value; markDirty(); } });
           const source = el('input', { value: entry.source, placeholder: 'https://source (optionnel)', oninput: (e) => { entry.source = e.target.value; markDirty(); } });
           box.appendChild(el('div', { class: 'entry-row' },
-            el('div', { class: 'entry-num' }, `N° ${idx + 1}`),
+            el('div', { class: 'entry-num' }, `N° ${idx + 1}`, entry.fresh && serverCount > 0 && el('div', { class: 'pill pill-new' }, 'nouvelle')),
             el('div', { class: 'entry-fields' }, title, text,
               el('label', { class: 'mini' }, 'Indice pour trouver le QR code suivant'), hint,
               el('label', { class: 'mini' }, 'Source (lien)'), source,
@@ -225,13 +255,15 @@ Texte de l'étape...`}></textarea>
             el('div', { class: 'item-actions' },
               idx > 0 && el('button', { class: 'btn btn-secondary btn-small', type: 'button', title: 'Monter', onclick: () => moveEntry(idx, -1) }, '↑'),
               idx < entries.length - 1 && el('button', { class: 'btn btn-secondary btn-small', type: 'button', title: 'Descendre', onclick: () => moveEntry(idx, 1) }, '↓'),
-              el('button', { class: 'btn btn-danger btn-small', type: 'button', onclick: () => { entries.splice(idx, 1); markDirty(); renderEntries(); } }, 'Supprimer'))));
+              el('button', { class: 'btn btn-secondary btn-small', type: 'button', title: 'Insérer une étape après celle-ci', onclick: () => insertEntry(idx + 1) }, '+ Insérer après'),
+              el('button', { class: 'btn btn-danger btn-small', type: 'button', onclick: () => removeEntry(idx) }, 'Supprimer'))));
         });
         $('save-block').hidden = entries.length === 0;
       }
 
       function moveEntry(idx, delta) {
         const target = idx + delta;
+        if (serverCount > 0 && !confirm('Déplacer cette étape change le contenu des QR codes de deux positions : il faudra les réimprimer et les recacher. Continuer ?')) return;
         [entries[idx], entries[target]] = [entries[target], entries[idx]];
         markDirty();
         renderEntries();
@@ -242,6 +274,10 @@ Texte de l'étape...`}></textarea>
         editing = { id: game && !asCopy ? game.id : '', isNew };
         saved = game && !asCopy ? game : null;
         entries = game ? game.steps.map(({ title, text, source, hint }) => ({ title, text, source, hint })) : [];
+        serverCount = saved ? saved.steps.length : 0;
+        deletedExisting = 0;
+        teamCount = saved ? game.teamCount || 0 : 0;
+        changed = [];
         $('editor-title').textContent = !game ? 'Nouvelle partie' : asCopy ? `Dupliquer « ${game.name} »` : `Éditer « ${game.name} »`;
         $('game-name').value = game ? (asCopy ? `${game.name} (copie)` : game.name) : '';
         $('game-id').value = game && !asCopy ? game.id : '';
@@ -258,13 +294,36 @@ Texte de l'étape...`}></textarea>
         $('print-block').hidden = !(saved && saved.steps.length);
         if (saved) refreshPrintBlock();
         renderEntries();
+        refreshEditWarning();
         $('editor-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function formatNumbers(list) {
+        const parts = [];
+        for (let i = 0; i < list.length; ) {
+          let j = i;
+          while (j + 1 < list.length && list[j + 1] === list[j] + 1) j++;
+          parts.push(j > i + 1 ? `n°${list[i]} à ${list[j]}` : list.slice(i, j + 1).map((n) => `n°${n}`).join(', '));
+          i = j + 1;
+        }
+        return parts.join(', ');
+      }
+
+      function refreshEditWarning() {
+        const box = $('edit-warning');
+        box.hidden = serverCount === 0;
+        if (serverCount === 0) return;
+        box.textContent =
+          "Insérer, supprimer ou déplacer une étape renumérote toutes celles qui suivent, car chaque QR code est lié à sa position : après l'enregistrement, réimprime et recache les QR codes indiqués." +
+          (teamCount > 0 ? ` ${teamCount} équipe${teamCount > 1 ? 's' : ''} existe${teamCount > 1 ? 'nt' : ''} déjà : celles qui ont dépassé une étape insérée en sont dispensées, sans pénalité sur leur durée.` : '');
       }
 
       function closeEditor() {
         editing = null;
         entries = [];
         saved = null;
+        serverCount = 0;
+        changed = [];
         $('editor-panel').hidden = true;
       }
 
@@ -272,6 +331,8 @@ Texte de l'étape...`}></textarea>
         if (!saved) return;
         $('url-sample').textContent = saved.steps[0] ? saved.steps[0].url : '';
         $('track-link').href = `/admin/qr-suivi?g=${encodeURIComponent(saved.id)}`;
+        $('qr-changed-btn').hidden = changed.length === 0 || changed.length >= saved.steps.length;
+        $('qr-changed-btn').textContent = `Imprimer uniquement les QR modifiés (${formatNumbers(changed)})`;
         $('print-block').hidden = false;
       }
 
@@ -300,11 +361,18 @@ Texte de l'étape...`}></textarea>
           return setStatus($('save-status'), 'Cet identifiant existe déjà : choisis-en un autre (ou édite la partie existante).', 'error');
         }
         const existing = games.find((g) => g.id === id);
+        const incomplete = entries.findIndex((e) => !e.title.trim() || !e.text.trim());
+        if (incomplete >= 0) return setStatus($('save-status'), `Étape n°${incomplete + 1} : titre et texte obligatoires.`, 'error');
+        const insertedAt = serverCount > 0 ? entries.flatMap((e, i) => (e.fresh ? [i + 1] : [])) : [];
+        if (insertedAt.length > 0 && deletedExisting > 0) {
+          return setStatus($('save-status'), "Enregistre d'abord les étapes insérées, puis fais les suppressions (ou l'inverse) : les deux ne peuvent pas être combinés.", 'error');
+        }
         $('save-btn').disabled = true;
         setStatus($('save-status'), 'Enregistrement…', 'loading');
         const res = await adminPost(password, `/games/${id}/save`, {
           name, active: existing ? existing.active : true,
           steps: entries.map(({ title, text, source, hint }) => ({ title, text, source, hint })),
+          ...(insertedAt.length > 0 ? { insertedAt } : {}),
         });
         $('save-btn').disabled = false;
         if (!res.ok || !res.data || !res.data.game) {
@@ -314,9 +382,20 @@ Texte de l'étape...`}></textarea>
         editing = { id: saved.id, isNew: false };
         $('game-id').value = saved.id;
         $('game-id').disabled = true;
-        setStatus($('save-status'), 'Partie enregistrée. Tu peux imprimer les QR codes.', 'success');
+        changed = serverCount > 0 ? res.data.changed || [] : [];
+        for (const e of entries) delete e.fresh;
+        serverCount = saved.steps.length;
+        deletedExisting = 0;
+        setStatus(
+          $('save-status'),
+          changed.length > 0
+            ? `Partie enregistrée. QR codes à réimprimer et à recacher : ${formatNumbers(changed)}.`
+            : 'Partie enregistrée. Tu peux imprimer les QR codes.',
+          'success',
+        );
         refreshPrintBlock();
         renderEntries();
+        refreshEditWarning();
         loadGames();
       });
 
@@ -324,13 +403,15 @@ Texte de l'étape...`}></textarea>
       $('new-btn').addEventListener('click', () => openEditor(null, false));
 
       // ── Livrables ───────────────────────────────────────────────────────────
-      $('qr-btn').addEventListener('click', async () => {
-        const cards = await Promise.all(saved.steps.map(async (s) => ({
+      async function printCards(steps) {
+        const cards = await Promise.all(steps.map(async (s) => ({
           n: s.n, title: s.title,
           qr: await QRCode.toDataURL(s.url, { width: 220, margin: 2, color: { dark: '#000000', light: '#ffffff' } }),
         })));
         openHtml(qrSheetHtml(saved.name, cards));
-      });
+      }
+      $('qr-btn').addEventListener('click', () => printCards(saved.steps));
+      $('qr-changed-btn').addEventListener('click', () => printCards(saved.steps.filter((s) => changed.includes(s.n))));
       $('cheat-btn').addEventListener('click', () => openHtml(cheatSheetHtml(saved.name, saved.steps)));
 
       // ── Connexion ───────────────────────────────────────────────────────────
