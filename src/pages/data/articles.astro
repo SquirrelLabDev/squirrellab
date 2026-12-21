@@ -178,6 +178,8 @@ import { formatDate } from '../../lib/feed';
         color: #e8d9c8;
         white-space: pre;
       }
+      /* Le code en ligne porte des noms de projet très longs : sans retour à la ligne il déborde de la carte sur mobile. */
+      .body p code { white-space: normal; overflow-wrap: anywhere; }
       footer { margin-top: 3rem; border-top: 1px solid var(--border); padding-top: 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
       footer a { color: var(--fg); text-decoration: none; border-bottom: 1px dashed var(--muted); }
       .copy { margin-top: 0.5rem; font-size: 0.8rem; }
