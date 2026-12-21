@@ -33,15 +33,5 @@
       "astuce"
     ],
     "html": "<p>Vous saviez qu'on peut intégrer des variables dans nos colonnes calculées en Power Query ? Intéressant non ? 😎</p>\n<pre><code>let\n  var1 = 1,\n  var2 = 2,\n  final = var1 + var2\nin\n  final</code></pre>\n<p>À insérer directement dans la formule de la colonne personnalisée — pratique pour découper des calculs complexes en étapes claires et lisibles.</p>"
-  },
-  {
-    "slug": "dp7eihgm",
-    "title": "Séparer le rapport du modèle",
-    "tags": [
-      "PowerBI",
-      "SemanticModel"
-    ],
-    "html": "Pour optimiser un rapport Power BI avec un modèle sémantique bien lourd, il y a une solution : séparer le modèle (les données) du rapport (les visuels). Ainsi lorsqu'on fait des petites modifs de visuels sur Power BI desktop on n'a pas besoin de recharger le modèle énorme. De plus cela permet de continuer à travailler sur le desktop si on a configurer le modèle incrémental. \n\nOui mais il y a un mais : comment faire si le rapport existe déjà ! \n\nImaginez : vous avez travaillé sur MonRapportSuperCool.pbix avec un modèle trop lourd aujourd'hui et vous avez envie de splitter le rapport d'un côté et le modèle de l'autre.\n\nAlors voici l'astuce : \nEtape 1 : vous publiez  MonRapportSuperCool.pbix sur le service pour avoir le modèle sémantique visible. \n\nEtape 2 : vous enregistrez MonRapportSuperCool.pbix au format .pbip (Power BI Project). \n\nEtape 3 : vous créez maintenant un nouveau rapport MesVisuelsBasésSurLeModelDeMonRapportSuperCool que vous connectez en composite modèle au modèle que vous venez de pousser en ligne à l'étape 1 (celui de MonRapportSuperCool.pbix). Puis vous l'enregistrez au format .pbip. \n\nEtape 4 : c'est là le secret : vous allez dans les dossiers de MonRapportSuperCool.pbip et vous copiez les deux dossier **`definition`** et **`StaticResources`** que vous collez dans le même dossier source du rapport MesVisuelsBasésSurLeModelDeMonRapportSuperCool.pbip et ... tadaaa vous avez récupéré tous vos visuels et tout vos bookmarks de votre rapport initial en séparant votre rapport du modèle.",
-    "date": "2026-12-21"
   }
 ]
