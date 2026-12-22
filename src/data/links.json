@@ -5,7 +5,11 @@
     "url": "https://dax.guide/",
     "note": "Référence de toutes les fonctions DAX, avec exemples et compatibilité par produit.",
     "date": "2026-11-05",
-    "tags": ["powerbi", "dax", "documentation"]
+    "tags": [
+      "powerbi",
+      "dax",
+      "documentation"
+    ]
   },
   {
     "slug": "power-query-m-reference",
@@ -13,7 +17,11 @@
     "url": "https://learn.microsoft.com/fr-fr/powerquery-m/",
     "note": "Documentation officielle des fonctions et de la syntaxe du langage M.",
     "date": "2026-11-05",
-    "tags": ["powerquery", "m", "documentation"]
+    "tags": [
+      "powerquery",
+      "m",
+      "documentation"
+    ]
   },
   {
     "slug": "aqueria",
@@ -21,6 +29,24 @@
     "url": "https://aqueria.be/#haut",
     "note": "L'inclusion au fil des mots : repère les biais de genre dans les textes RH et propose des reformulations. Thésaurus ouvert, ASBL belge.",
     "date": "2026-11-05",
-    "tags": ["inclusion", "rh"]
+    "tags": [
+      "inclusion",
+      "rh"
+    ]
+  },
+  {
+    "slug": "7xwosk30",
+    "title": "Le blog de djeepy !",
+    "url": "https://blog.djeepy1.net/",
+    "note": "Djeepy (Jean-Pierre Riehl) c'est le blog d'un passionné de Data qui m'a beaucoup appris. \n\nProfitez de son expérience et j'espère que vous aurez la chance de le rencontrer.",
+    "tags": [
+      "Power",
+      "BI",
+      "Data",
+      "Microsoft",
+      "Micrososft",
+      "Fabric"
+    ],
+    "date": "2026-12-22"
   }
 ]
