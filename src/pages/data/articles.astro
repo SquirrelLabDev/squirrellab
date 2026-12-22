@@ -1,7 +1,11 @@
 ---
 import HomeLogo from '../../components/HomeLogo.astro';
-import articles from '../../data/articles.json';
+import articlesRaw from '../../data/articles.json';
 import { formatDate } from '../../lib/feed';
+
+// L'admin ajoute toujours en fin de tableau ([...items, entry]) : on trie ici par date
+// décroissante plutôt que de dépendre de l'ordre d'écriture dans le JSON.
+const articles = [...articlesRaw].sort((a, b) => b.date.localeCompare(a.date));
 ---
 <html lang="fr">
   <head>

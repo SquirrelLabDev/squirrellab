@@ -1,7 +1,11 @@
 ---
 import HomeLogo from '../../components/HomeLogo.astro';
-import dashboards from '../../data/dashboards.json';
+import dashboardsRaw from '../../data/dashboards.json';
 import { formatDate } from '../../lib/feed';
+
+// L'admin ajoute toujours en fin de tableau : on trie ici par date décroissante plutôt
+// que de dépendre de l'ordre d'écriture dans le JSON.
+const dashboards = [...dashboardsRaw].sort((a: any, b: any) => (b.date ?? '').localeCompare(a.date ?? ''));
 
 const worldChallengeReports = [
   {
