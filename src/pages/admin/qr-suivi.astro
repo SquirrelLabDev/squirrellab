@@ -67,6 +67,7 @@ import '../../styles/admin-qr.css';
       import { adminPost, savedPassword, rememberPassword, forgetPassword } from '../../lib/qr-api.js';
       import { el, clear, downloadText, openHtml } from '../../lib/dom.js';
       import { reportHtml, diplomasHtml, fmtDuration, fmtDateTime } from '../../lib/qr-print.js';
+      import { resultUrl, classifyRecipients, shareMessage, mailtoUrl, whatsappUrl, smsUrl } from '../../lib/qr-share.js';
 
       const $ = (id) => document.getElementById(id);
       const gameId = (new URLSearchParams(location.search).get('g') || '').trim();
@@ -141,7 +142,7 @@ import '../../styles/admin-qr.css';
           if (document.hidden) return;
           // Ne pas écraser une saisie en cours (renommage, progression).
           const active = document.activeElement;
-          if (active && active.closest && active.closest('#teams-body') && /^(INPUT|SELECT)$/.test(active.tagName)) return;
+          if (active && active.closest && active.closest('#teams-body') && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
           load();
         }, 10000);
       }
@@ -172,6 +173,65 @@ import '../../styles/admin-qr.css';
         render();
       }
 
+      // Brouillons de partage par équipe : le rafraîchissement automatique reconstruit le tableau toutes les 10 s.
+      const shareDrafts = new Map();
+
+      // Partage des résultats : liens e-mail / WhatsApp / SMS préremplis. Les contacts saisis ne sont jamais envoyés
+      // ni conservés : ils ne servent qu'à fabriquer les liens dans ce navigateur.
+      function shareBlock(team) {
+        const url = resultUrl(location.origin, gameId, team.code);
+        const defaults = shareMessage({
+          teamName: team.name, gameName: data.name, rank: team.rank, finished: team.finished,
+          durationText: team.finished && team.durationSec !== null ? fmtDuration(team.durationSec) : '',
+          progress: team.progress, total: data.total, url,
+        });
+        const draft = shareDrafts.get(team.code) || { to: '', text: defaults, edited: false };
+        if (!draft.edited) draft.text = defaults;
+        shareDrafts.set(team.code, draft);
+
+        const to = el('input', { value: draft.to, placeholder: 'E-mails ou téléphones, séparés par des virgules (facultatif)', 'aria-label': 'Destinataires' });
+        const text = el('textarea', { rows: '4', 'aria-label': 'Message' });
+        text.value = draft.text;
+        const note = el('p', { class: 'help', style: 'margin:0.3rem 0 0' });
+        const mail = el('a', { class: 'btn btn-secondary btn-small', href: '#' }, '✉️ E-mail');
+        const whatsapp = el('a', { class: 'btn btn-secondary btn-small', href: '#', target: '_blank', rel: 'noopener' }, '💬 WhatsApp');
+        const sms = el('a', { class: 'btn btn-secondary btn-small', href: '#' }, '📱 SMS');
+
+        function refresh() {
+          draft.to = to.value;
+          draft.text = text.value;
+          const who = classifyRecipients(to.value);
+          mail.href = mailtoUrl(who.emails, `Résultats — ${data.name}`, text.value);
+          whatsapp.href = whatsappUrl(who.phones[0] || '', text.value);
+          sms.href = smsUrl(who.phones, text.value);
+          const remarks = [];
+          if (who.ignored.length) remarks.push(`Non reconnu, ignoré : ${who.ignored.join(', ')}.`);
+          if (who.phones.length > 1) remarks.push('WhatsApp : un seul contact à la fois, le premier numéro est utilisé.');
+          note.textContent = remarks.join(' ');
+        }
+        to.addEventListener('input', refresh);
+        text.addEventListener('input', () => { draft.edited = true; refresh(); });
+        refresh();
+
+        const status = el('span', { class: 'help', style: 'margin:0' });
+        const actions = [
+          mail, whatsapp, sms,
+          el('button', { class: 'btn btn-secondary btn-small', type: 'button', onclick: async () => {
+            try { await navigator.clipboard.writeText(url); status.textContent = 'Lien copié.'; } catch { status.textContent = url; }
+          } }, '🔗 Copier le lien'),
+          navigator.share && el('button', { class: 'btn btn-secondary btn-small', type: 'button', onclick: () => {
+            navigator.share({ title: `Résultats — ${data.name}`, text: text.value }).catch(() => {});
+          } }, 'Partager…'),
+          el('a', { class: 'btn btn-secondary btn-small', href: url, target: '_blank', rel: 'noopener' }, 'Voir la page'),
+          status,
+        ];
+        return el('div', { class: 'share' },
+          el('strong', {}, 'Partager les résultats avec l’équipe'),
+          el('p', { class: 'help', style: 'margin:0.2rem 0 0.5rem' }, 'Le lien mène à une page avec le tableau, le classement et le diplôme à télécharger. Les contacts saisis ne sont pas conservés ; laisse vide pour choisir dans l’application.'),
+          to, note, text,
+          el('div', { class: 'edit-row' }, actions));
+      }
+
       function detailRow(team) {
         const byStep = new Map(team.steps.map((s) => [s.n, s]));
         const grid = el('div', { class: 'steps-detail' });
@@ -189,6 +249,7 @@ import '../../styles/admin-qr.css';
 
         return el('tr', { class: 'detail' }, el('td', { colspan: '6' },
           grid,
+          shareBlock(team),
           el('div', { class: 'edit-row' },
             el('span', { class: 'help', style: 'margin:0' }, 'Rétablir la progression à :'), select,
             el('button', { class: 'btn btn-small', type: 'button', onclick: () => restore(team, Number(select.value)) }, 'Appliquer')),

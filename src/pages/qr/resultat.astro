@@ -1,0 +1,190 @@
+---
+import HomeLogo from '../../components/HomeLogo.astro';
+---
+
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <title>Résultats du jeu QR — SquirrelLab</title>
+  </head>
+  <body>
+    <HomeLogo />
+    <main>
+      <p id="loading" class="muted">Chargement des résultats…</p>
+
+      <section id="error" hidden>
+        <div class="badge badge-error">Oups</div>
+        <h1>Résultats introuvables</h1>
+        <p id="error-text" class="muted"></p>
+      </section>
+
+      <section id="content" hidden>
+        <div id="game-badge" class="badge"></div>
+        <h1 id="team-name"></h1>
+        <div id="hero" class="hero"></div>
+
+        <h2>Le détail de votre équipe</h2>
+        <div class="table-wrap"><table id="steps-table"></table></div>
+
+        <h2>Le classement</h2>
+        <p id="ranking-note" class="muted"></p>
+        <div class="table-wrap"><table id="ranking-table"></table></div>
+
+        <h2>Votre diplôme</h2>
+        <canvas id="diploma" class="diploma" aria-label="Diplôme de l'équipe"></canvas>
+        <div class="actions">
+          <button id="download-btn" class="btn" type="button">Télécharger le diplôme</button>
+          <button id="share-diploma-btn" class="btn btn-secondary" type="button" hidden>Envoyer le diplôme</button>
+          <button id="print-btn" class="btn btn-secondary" type="button">Imprimer / PDF</button>
+        </div>
+        <p id="action-status" class="muted" role="status"></p>
+        <p class="foot">Jeu organisé avec SquirrelLab — www.squirrellab.fr</p>
+      </section>
+    </main>
+
+    <script>
+      import { apiPost } from '../../lib/qr-api.js';
+      import { el, clear } from '../../lib/dom.js';
+      import { drawDiploma, canvasToBlob } from '../../lib/qr-diploma.js';
+      import { fmtDuration, fmtDateTime, fmtDateLong } from '../../lib/qr-print.js';
+
+      const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const game = (params.get('g') || '').trim();
+      const code = (params.get('c') || '').trim();
+      let diploma = null; // { canvas, blob, filename }
+
+      function fail(message) {
+        $('loading').hidden = true;
+        $('content').hidden = true;
+        $('error-text').textContent = message;
+        $('error').hidden = false;
+      }
+
+      const cell = (text, cls) => el('td', { class: cls || '' }, text);
+      const head = (...labels) => el('thead', {}, el('tr', {}, labels.map((l, i) => el('th', { class: i === 1 ? '' : 'c' }, l))));
+
+      function render(data) {
+        const { team, total } = data;
+        $('game-badge').textContent = data.game.name;
+        $('team-name').textContent = team.name;
+        document.title = `Résultats — ${team.name}`;
+
+        const hero = clear($('hero'));
+        hero.append(
+          el('div', {}, el('b', {}, team.finished ? `${team.rank}${team.rank === 1 ? 're' : 'e'}` : `${team.progress}/${total}`), el('span', {}, team.finished ? 'place' : 'étapes trouvées')),
+          el('div', {}, el('b', {}, team.finished ? fmtDuration(team.durationSec) : 'En cours'), el('span', {}, team.finished ? 'durée totale' : 'pas encore terminé')),
+          el('div', {}, el('b', {}, String(data.ranking.length)), el('span', {}, data.ranking.length > 1 ? 'équipes classées' : 'équipe classée')),
+        );
+
+        const stepsTable = clear($('steps-table'));
+        stepsTable.append(head('Étape', 'Titre', 'Trouvée à', 'Temps depuis la précédente'));
+        stepsTable.append(el('tbody', {}, team.steps.map((s) => el('tr', {},
+          cell(String(s.n), 'c'), cell(s.title),
+          cell(s.waived ? 'dispensée' : fmtDateTime(s.at), 'c'),
+          cell(s.durSec !== null && s.durSec !== undefined ? fmtDuration(s.durSec) : '—', 'c')))));
+
+        const unfinished = data.ranking.some((r) => !r.finished);
+        $('ranking-note').textContent = unfinished
+          ? "Classement provisoire : certaines équipes n'ont pas encore terminé. Classement à la durée, du premier au dernier QR code."
+          : 'Classement à la durée, du premier au dernier QR code.';
+        const rankingTable = clear($('ranking-table'));
+        rankingTable.append(head('Rang', 'Équipe', 'Étapes', 'Durée'));
+        rankingTable.append(el('tbody', {}, data.ranking.map((r) => el('tr', { class: r.me ? 'me' : '' },
+          cell(String(r.rank), 'c'), cell(r.name),
+          cell(`${r.progress} / ${total}`, 'c'), cell(r.finished ? fmtDuration(r.durationSec) : 'en cours', 'c')))));
+
+        $('loading').hidden = true;
+        $('content').hidden = false;
+        return drawDiploma({
+          teamName: team.name, gameName: data.game.name, rank: team.rank, finished: team.finished,
+          durationText: team.finished && team.durationSec !== null ? fmtDuration(team.durationSec) : '',
+          progress: team.progress, total, dateText: fmtDateLong(team.finishedAt || data.generatedAt),
+        }).then(async (canvas) => {
+          const shown = $('diploma');
+          shown.width = canvas.width;
+          shown.height = canvas.height;
+          shown.getContext('2d').drawImage(canvas, 0, 0);
+          const blob = await canvasToBlob(canvas);
+          const safe = team.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'equipe';
+          diploma = { blob, filename: `diplome-${safe}.png` };
+          const file = new File([blob], diploma.filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) $('share-diploma-btn').hidden = false;
+        });
+      }
+
+      $('download-btn').addEventListener('click', () => {
+        if (!diploma) return;
+        const url = URL.createObjectURL(diploma.blob);
+        const a = el('a', { href: url, download: diploma.filename });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        $('action-status').textContent = 'Diplôme téléchargé (image PNG).';
+      });
+      $('share-diploma-btn').addEventListener('click', async () => {
+        if (!diploma) return;
+        try {
+          await navigator.share({ files: [new File([diploma.blob], diploma.filename, { type: 'image/png' })], title: 'Diplôme' });
+        } catch {
+          /* partage annulé : rien à signaler */
+        }
+      });
+      $('print-btn').addEventListener('click', () => window.print());
+
+      (async () => {
+        if (!game || !code) return fail('Ce lien est incomplet. Demande-le à nouveau à l’organisateur.');
+        const res = await apiPost('/qr/result', { game, team: code });
+        if (!res.ok || !res.data || !res.data.team) {
+          return fail((res.data && res.data.message) || 'Impossible de charger les résultats. Réessaie dans un instant.');
+        }
+        await render(res.data);
+      })();
+    </script>
+
+    <style is:global>
+      :root { color-scheme: dark; --bg: #2a1b14; --bg-card: #3a2620; --fg: #f5e6d5; --muted: #b8a491; --border: #4a332a; --accent: #e07840; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: radial-gradient(circle at 20% 0%, #4a2a1d 0%, var(--bg) 60%); color: var(--fg);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh;
+      }
+      [hidden] { display: none !important; }
+      main { max-width: 720px; margin: 0 auto; padding: 4rem 1.1rem 3rem; }
+      .badge { display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0.25rem 0.75rem; margin-bottom: 1rem; }
+      .badge-error { color: #e2726b; border-color: #e2726b; }
+      h1 { font-size: clamp(1.6rem, 6vw, 2.3rem); margin: 0 0 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+      h2 { font-size: 1.1rem; margin: 2rem 0 0.6rem; color: var(--accent); }
+      .muted { color: var(--muted); font-size: 0.9rem; }
+      .hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 0.5rem; }
+      .hero div { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 0.4rem; text-align: center; }
+      .hero b { display: block; font-size: 1.3rem; }
+      .hero span { font-size: 0.75rem; color: var(--muted); }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+      th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.75rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
+      td { padding: 0.5rem; border-bottom: 1px solid var(--border); }
+      .c { text-align: center; }
+      tr.me td { background: #4a2a1d; font-weight: 700; }
+      .diploma { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); background: #fffaf5; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+      .btn { background: var(--accent); color: #1a1a1a; font-weight: 700; border: none; border-radius: 10px; padding: 0.7rem 1.1rem; cursor: pointer; font-size: 0.95rem; }
+      .btn-secondary { background: var(--bg); color: var(--fg); border: 1px solid var(--border); }
+      .foot { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 2rem; }
+      @media print {
+        :root { color-scheme: light; }
+        body { background: #fff; color: #111; }
+        .home-logo, .actions, #action-status { display: none !important; }
+        .hero div, tr.me td { background: #fdeee3; border-color: #ddd; color: #111; }
+        th, td { border-color: #ddd; color: #111; }
+        .muted, .hero span, .foot { color: #555; }
+        .diploma { break-inside: avoid; }
+      }
+    </style>
+  </body>
+</html>
