@@ -72,10 +72,19 @@ import HomeLogo from '../../components/HomeLogo.astro';
         <p class="muted">Reviens scanner celui-ci une fois le bon QR code trouvé.</p>
       </section>
 
+      <section id="v-found" class="view" hidden>
+        <div class="badge">Mon équipe</div>
+        <h1>QR codes déjà trouvés</h1>
+        <p id="found-empty" class="muted" hidden>Ton équipe n'a encore trouvé aucun QR code.</p>
+        <div id="found-list" class="found-list"></div>
+        <button id="found-back" class="btn btn-secondary" type="button">← Revenir au QR code scanné</button>
+      </section>
+
       <div id="progress" class="progress" hidden></div>
 
       <div id="scan-bar" class="scan-bar" hidden>
-        <button id="scan-btn" class="btn" type="button">📷 Scanner le QR code suivant</button>
+        <button id="scan-btn" class="btn" type="button">📷 Scanner le QR code suivant</button>
+        <button id="found-btn" class="btn btn-secondary" type="button">📋 Voir les QR codes trouvés</button>
       </div>
 
       <footer id="team-bar" class="team-bar" hidden>
@@ -111,12 +120,12 @@ import HomeLogo from '../../components/HomeLogo.astro';
       // Modifiable : le scanner intégré passe d'un QR code à l'autre sans recharger la page.
       let slug = (params.get('s') || '').trim();
       const STORE_KEY = `sl_qr_team_${game}`;
-      const VIEWS = ['loading', 'error', 'onboard', 'teamcode', 'step', 'wrong'];
+      const VIEWS = ['loading', 'error', 'onboard', 'teamcode', 'step', 'wrong', 'found'];
       const $ = (id) => document.getElementById(id);
 
       function show(name) {
         for (const v of VIEWS) $('v-' + v).hidden = v !== name;
-        const playing = name === 'step' || name === 'wrong';
+        const playing = name === 'step' || name === 'wrong' || name === 'found';
         $('scan-bar').hidden = !playing;
         if (!playing) {
           $('progress').hidden = true;
@@ -353,6 +362,41 @@ import HomeLogo from '../../components/HomeLogo.astro';
 
       $('retry-btn').addEventListener('click', () => run());
 
+      // Liste des étapes déjà validées par l'équipe : utile à un coéquipier arrivé en cours de partie.
+      async function showFound() {
+        const team = loadTeam();
+        if (!team) return run();
+        const btn = $('found-btn');
+        btn.disabled = true;
+        const res = await apiPost('/qr/found', { game, team: team.code });
+        btn.disabled = false;
+        const data = res.data;
+        if (!res.ok || !data || !Array.isArray(data.steps)) {
+          return fail((data && data.message) || 'Impossible de charger les QR codes trouvés.', true);
+        }
+        const list = clear($('found-list'));
+        $('found-empty').hidden = data.steps.length > 0;
+        for (const s of data.steps) {
+          const body = el('div', { class: 'found-body' });
+          if (s.waived) body.appendChild(el('p', { class: 'muted' }, 'Étape dispensée pour ton équipe.'));
+          body.appendChild(el('p', { class: 'text' }, s.text));
+          if (s.source && /^https?:\/\//i.test(s.source)) {
+            body.appendChild(el('a', { class: 'source', href: s.source, target: '_blank', rel: 'noopener noreferrer' }, 'Vérifier la source →'));
+          }
+          if (s.hint) {
+            body.appendChild(el('div', { class: 'hint' }, el('strong', {}, 'Pour trouver le suivant : '), s.hint));
+          }
+          list.appendChild(el('details', { class: 'found-item' }, el('summary', {}, `n°${s.n} · ${s.title}`), body));
+        }
+        currentStepNumber = null;
+        show('found');
+        renderProgress(data.team);
+        renderTeamBar(data.team);
+        window.scrollTo(0, 0);
+      }
+      $('found-btn').addEventListener('click', showFound);
+      $('found-back').addEventListener('click', () => run());
+
       $('create-form').addEventListener('submit', async (event) => {
         event.preventDefault();
         const status = $('create-status');
@@ -479,6 +523,14 @@ import HomeLogo from '../../components/HomeLogo.astro';
       .link-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
       .scan-bar { margin-top: 1.5rem; }
       .scan-bar .btn { width: 100%; max-width: 360px; padding: 0.95rem 1.2rem; }
+      .scan-bar .btn + .btn { margin-top: 0.6rem; }
+      .found-list { width: 100%; text-align: left; margin-bottom: 1.25rem; }
+      .found-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.6rem; }
+      .found-item summary { cursor: pointer; padding: 0.85rem 1rem; font-weight: 600; overflow-wrap: anywhere; }
+      .found-item[open] summary { color: var(--accent); }
+      .found-body { padding: 0 1rem 0.5rem; }
+      .found-body .text { font-size: 1rem; margin-bottom: 1rem; }
+      .found-body .source { display: inline-block; }
       .scanner { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; flex-direction: column; }
       .scan-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
       .scan-video { width: 100%; height: 100%; object-fit: cover; background: #000; }
