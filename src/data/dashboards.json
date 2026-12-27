@@ -16,5 +16,11 @@
     "title": "Rapport Formation Power BI",
     "date": "2026-05-21",
     "html": "<p class=\"desc\">Un rapport Power BI dédié à la formation — découvrez les fonctionnalités clés à travers un exemple concret.</p>\n<div class=\"embed-wrapper\">\n  <iframe class=\"embed\" title=\"FormationPowerBI\" src=\"https://app.fabric.microsoft.com/view?r=eyJrIjoiMzcxYjdhOTUtNjU0Mi00MWQ2LWI2NjYtMGU2NjBjZDFmNGVhIiwidCI6Ijk1MWQxZWNhLTk2MGYtNDUwMS05MGY4LThkN2RhYjM0NjBkNiIsImMiOjh9\" loading=\"lazy\" allowfullscreen></iframe>\n  <p class=\"embed-note\">\n    <a href=\"https://app.fabric.microsoft.com/view?r=eyJrIjoiMzcxYjdhOTUtNjU0Mi00MWQ2LWI2NjYtMGU2NjBjZDFmNGVhIiwidCI6Ijk1MWQxZWNhLTk2MGYtNDUwMS05MGY4LThkN2RhYjM0NjBkNiIsImMiOjh9\" target=\"_blank\" rel=\"noopener\">Ouvrir en plein écran ↗</a>\n    <a href=\"https://www.youtube.com/live/5WZMZ82XnD0?si=HmzqbBR1uiIT9fSR\" target=\"_blank\" rel=\"noopener\" class=\"yt-link\">Vidéo de présentation (YouTube) ↗</a>\n  </p>\n</div>"
+  },
+  {
+    "slug": "demo-pilotage",
+    "title": "Outil de pilotage : saisie et tableau de bord",
+    "date": "2026-12-27",
+    "html": "<p class=\"desc\">Un outil sur mesure qui remplace les fichiers Excel de suivi : on saisit les valeurs, les commentaires et les plans d'action, et le tableau de bord se met à jour aussitôt. Entreprise et données fictives, vous pouvez tout essayer.</p>\n<div class=\"embed-wrapper\">\n  <div class=\"apercu\">\n    <iframe title=\"Aperçu de l'outil de pilotage\" src=\"/demos/pilotage/\" loading=\"lazy\" scrolling=\"no\" tabindex=\"-1\" aria-hidden=\"true\"></iframe>\n    <a href=\"/demos/pilotage/\" target=\"_blank\" rel=\"noopener\"><span>Essayer la démo ↗</span></a>\n  </div>\n</div>"
   }
 ]
