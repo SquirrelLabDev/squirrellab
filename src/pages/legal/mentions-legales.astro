@@ -1,0 +1,171 @@
+---
+import HomeLogo from '../../components/HomeLogo.astro';
+const lastUpdated = '29 décembre 2026';
+---
+
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content="Mentions légales du site squirrellab.fr et des applications SquirrelLab." />
+    <meta name="robots" content="index, follow" />
+    <title>Mentions légales - SquirrelLab</title>
+  </head>
+  <body>
+    <HomeLogo />
+    <main>
+      <nav class="topnav">
+        <a href="/projets/cashnoisette">← Cash Noisette</a>
+        <span> · </span>
+        <a href="/">SquirrelLab</a>
+      </nav>
+
+      <header>
+        <h1>Mentions légales</h1>
+        <p class="meta">Dernière mise à jour : {lastUpdated}</p>
+      </header>
+
+      <section>
+        <h2>1. Éditeur du site et des applications</h2>
+        <p>
+          <strong>SquirrelLab</strong> est le nom commercial d'une entreprise individuelle (micro-entrepreneur) exploitée par <strong>Matthieu Rancinan</strong>.
+        </p>
+        <ul>
+          <li>SIRET : 134 622 984 00018</li>
+          <li>Adresse : 15 avenue Pasteur, 78500 Sartrouville, France</li>
+          <li>E-mail : <a href="mailto:contact@squirrellab.fr">contact@squirrellab.fr</a></li>
+          <li>Téléphone : +33 7 44 40 18 34</li>
+          <li>Directeur de la publication : Matthieu Rancinan</li>
+          <li>TVA non applicable, article 293 B du Code général des impôts</li>
+        </ul>
+        <p>
+          Activités : développement et vente d'applications mobiles, conseil et formation en informatique.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Hébergement</h2>
+        <p>
+          Le site <strong>squirrellab.fr</strong> est hébergé par GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Site : <a href="https://github.com" rel="noopener">https://github.com</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. Propriété intellectuelle</h2>
+        <p>
+          Les contenus de ce site (textes, illustrations, logo, mascotte Squiggy, code source des applications et outils) sont la propriété de SquirrelLab, sauf mention contraire. Toute reproduction ou réutilisation sans autorisation écrite préalable est interdite.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Données personnelles</h2>
+        <p>
+          Le traitement des données personnelles est décrit dans la politique de confidentialité de chaque application (par exemple <a href="/legal/privacy-cashnoisette">Cash Noisette</a> et <a href="/legal/privacy-mapinblue">MapInBlue</a>). Pour toute demande (accès, rectification, suppression), écrivez à <a href="mailto:contact@squirrellab.fr">contact@squirrellab.fr</a>. Vous pouvez aussi saisir la <abbr title="Commission Nationale de l'Informatique et des Libertés">CNIL</abbr> (<a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>).
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Responsabilité</h2>
+        <p>
+          Les outils et informations proposés sur ce site sont fournis à titre indicatif. SquirrelLab s'efforce de les maintenir à jour mais ne peut garantir l'absence d'erreur ou d'interruption. Les liens vers des sites tiers n'engagent pas la responsabilité de SquirrelLab.
+        </p>
+      </section>
+
+      <footer>
+        <p><a href="/projets/cashnoisette">← Cash Noisette</a> · <a href="/">SquirrelLab</a></p>
+        <p class="copy">© {new Date().getFullYear()} SquirrelLab</p>
+      </footer>
+    </main>
+
+    <style is:global>
+      :root {
+        color-scheme: dark;
+        --bg: #2a1b14;
+        --bg-card: #3a2620;
+        --fg: #f5e6d5;
+        --muted: #b8a491;
+        --border: #4a332a;
+        --accent: #e07840;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 3rem;
+      }
+      .topnav {
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .topnav a { color: var(--muted); text-decoration: none; }
+      .topnav a:hover { color: var(--fg); }
+      .draft-flag {
+        display: inline-block;
+        background: #4a2a1d;
+        border: 1px dashed var(--accent);
+        color: var(--accent);
+        font-size: 0.8rem;
+        padding: 0.3rem 0.7rem;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+      }
+      h1 {
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        margin: 0 0 0.5rem;
+        letter-spacing: -0.01em;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 0 0 2.5rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 2.5rem 0 0.75rem;
+        color: var(--fg);
+      }
+      p { margin: 0.75rem 0; }
+      ul { padding-left: 1.4rem; }
+      li { margin: 0.4rem 0; }
+      a { color: var(--accent); }
+      strong { color: var(--fg); }
+      code {
+        background: var(--bg-card);
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+        font-size: 0.85em;
+        color: #cdd6f4;
+      }
+      .tldr {
+        background: var(--bg-card);
+        border-left: 3px solid var(--accent);
+        padding: 1rem 1.25rem;
+        border-radius: 6px;
+        margin-top: 1rem;
+      }
+      .tldr h2 { margin-top: 0; }
+      footer {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      footer a { color: var(--fg); text-decoration: none; border-bottom: 1px dashed var(--muted); }
+      .copy { margin-top: 0.5rem; font-size: 0.8rem; }
+    </style>
+  </body>
+</html>
