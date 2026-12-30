@@ -1,0 +1,272 @@
+[
+  {
+    "id": "wombat",
+    "category": "Animaux",
+    "teaser": "Quel animal produit des crottes en forme de cube ?",
+    "title": "Le wombat fait des crottes cubiques",
+    "text": "La paroi de son intestin n'a pas partout la même raideur : en se contractant, elle façonne des arêtes dans la dernière partie du tube digestif.",
+    "sourceName": "Soft Matter (Royal Society of Chemistry), 2021",
+    "source": "https://pubs.rsc.org/en/content/articlelanding/2021/sm/d0sm01230k"
+  },
+  {
+    "id": "oxford",
+    "category": "Histoire",
+    "teaser": "Université d'Oxford ou Empire aztèque : qui est le plus ancien ?",
+    "title": "Oxford enseignait avant la naissance de la capitale aztèque",
+    "text": "On enseigne à Oxford dès 1096 au moins. Tenochtitlan, la capitale aztèque, est fondée vers 1325, plus de deux siècles après.",
+    "sourceName": "Smithsonian Magazine",
+    "source": "https://www.smithsonianmag.com/smart-news/oxford-university-is-older-than-the-aztecs-1529607/"
+  },
+  {
+    "id": "cleopatre",
+    "category": "Histoire",
+    "teaser": "Cléopâtre est-elle plus proche des pyramides ou de nous ?",
+    "title": "Cléopâtre est plus proche des premiers pas sur la Lune que de la grande pyramide",
+    "text": "La pyramide de Khéops date d'environ 2560 av. J.-C. Cléopâtre meurt en 30 av. J.-C., 2 500 ans plus tard, et 2 000 ans seulement avant Apollo 11.",
+    "sourceName": "WorldAtlas",
+    "source": "https://www.worldatlas.com/articles/so-cleopatra-lived-closer-in-time-to-the-first-lunar-landing-than-the-great-pyramids.html"
+  },
+  {
+    "id": "pieuvre",
+    "category": "Animaux",
+    "teaser": "Combien de cœurs bat dans une pieuvre ?",
+    "title": "La pieuvre a trois cœurs et le sang bleu",
+    "text": "Deux cœurs envoient le sang vers les branchies, le troisième vers le reste du corps. La couleur vient de l'hémocyanine, à base de cuivre.",
+    "sourceName": "Natural History Museum",
+    "source": "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html"
+  },
+  {
+    "id": "venus",
+    "category": "Espace",
+    "teaser": "Sur quelle planète la journée est-elle plus longue que l'année ?",
+    "title": "Sur Vénus, un jour dure plus qu'une année",
+    "text": "Vénus met environ 243 jours terrestres à tourner sur elle-même, mais 225 à faire le tour du Soleil. (D'un lever de soleil au suivant : environ 117 jours.)",
+    "sourceName": "NASA",
+    "source": "https://solarsystem.nasa.gov/planets/venus/in-depth.amp"
+  },
+  {
+    "id": "requins",
+    "category": "Animaux",
+    "teaser": "Qui est apparu en premier : le requin ou l'arbre ?",
+    "title": "Les requins sont plus vieux que les arbres",
+    "text": "Les plus anciennes traces de requins ont environ 450 millions d'années, les premiers arbres environ 390. (Il s'agit des requins au sens large.)",
+    "sourceName": "Live Science",
+    "source": "https://www.livescience.com/animals/sharks/are-sharks-really-older-than-trees"
+  },
+  {
+    "id": "nintendo",
+    "category": "Inventions",
+    "teaser": "En quelle année Nintendo a-t-il été fondé ?",
+    "title": "Nintendo existe depuis 1889",
+    "text": "Fusajiro Yamauchi commence à Kyoto en fabriquant des cartes à jouer japonaises, les hanafuda.",
+    "sourceName": "Nintendo, histoire de l'entreprise",
+    "source": "https://www.nintendo.co.jp/corporate/en/history/index.html"
+  },
+  {
+    "id": "zanzibar",
+    "category": "Histoire",
+    "teaser": "Combien de temps a duré la guerre la plus courte ?",
+    "title": "Une guerre a duré moins d'une heure",
+    "text": "Le 27 août 1896, le conflit entre le Royaume-Uni et Zanzibar est réglé en 38 à 45 minutes selon les sources.",
+    "sourceName": "Guinness World Records",
+    "source": "https://guinnessworldrecords.com/world-records/65353-shortest-war"
+  },
+  {
+    "id": "eiffel",
+    "category": "Sciences",
+    "teaser": "La tour Eiffel mesure-t-elle toujours la même taille ?",
+    "title": "La tour Eiffel grandit en été",
+    "text": "Le fer se dilate avec la chaleur : le sommet peut gagner une quinzaine de centimètres. Le côté au soleil se dilate plus, et la tour penche légèrement à l'opposé.",
+    "sourceName": "Futura-Sciences",
+    "source": "https://www.futura-sciences.com/planete/questions-reponses/monuments-tour-eiffel-change-t-elle-taille-12124/"
+  },
+  {
+    "id": "banane",
+    "category": "Nature",
+    "teaser": "Fraise ou banane : laquelle est une baie ?",
+    "title": "La banane est une baie, pas la fraise",
+    "text": "En botanique, une baie vient d'un seul ovaire de la fleur. La chair de la fraise vient du réceptacle de la fleur ; ses vrais fruits sont les petits grains à la surface.",
+    "sourceName": "Live Science",
+    "source": "https://www.livescience.com/57477-why-are-bananas-considered-berries.html"
+  },
+  {
+    "id": "licorne",
+    "category": "Culture",
+    "teaser": "Quel est l'animal national de l'Écosse ?",
+    "title": "L'animal national de l'Écosse est la licorne",
+    "text": "Symbole de puissance et de pureté, elle figurait deux fois sur les armoiries royales écossaises avant l'union des couronnes de 1603.",
+    "sourceName": "National Trust for Scotland",
+    "source": "https://www.nts.org.uk/stories/the-unicorn-scotlands-national-animal"
+  },
+  {
+    "id": "emeus",
+    "category": "Histoire",
+    "teaser": "Quelle armée a perdu contre des oiseaux ?",
+    "title": "L'Australie a mené une « guerre » contre les émeus… sans la gagner",
+    "text": "En 1932, des soldats armés de mitrailleuses sont envoyés protéger les champs de blé. Les émeus se dispersent et l'opération est abandonnée.",
+    "sourceName": "National Geographic",
+    "source": "https://www.nationalgeographic.com/history/article/australian-emu-war-history"
+  },
+  {
+    "id": "bug",
+    "category": "Inventions",
+    "teaser": "Quel insecte est resté célèbre dans l'histoire de l'informatique ?",
+    "title": "Un vrai « bug » a été scotché dans un journal de bord",
+    "text": "En 1947, à Harvard, un papillon de nuit est retrouvé coincé dans un relais du calculateur Mark II. Le mot « bug » existait déjà, l'équipe s'en est amusée.",
+    "sourceName": "Smithsonian",
+    "source": "https://www.si.edu/object/log-book-computer-bug:nmah_334663"
+  },
+  {
+    "id": "tardigrade",
+    "category": "Espace",
+    "teaser": "Quel animal a survécu au vide spatial sans protection ?",
+    "title": "Le tardigrade a survécu à l'espace",
+    "text": "En 2007, des tardigrades déshydratés sont exposés au vide lors d'une mission de l'ESA. Beaucoup reprennent vie, et certains se reproduisent ensuite.",
+    "sourceName": "Agence spatiale européenne",
+    "source": "https://www.esa.int/Our_Activities/Human_and_Robotic_Exploration/Research/Tiny_animals_survive_exposure_to_space"
+  },
+  {
+    "id": "melasse",
+    "category": "Histoire",
+    "teaser": "Quelle vague sucrée a dévasté un quartier de Boston ?",
+    "title": "Une inondation de mélasse a fait 21 morts",
+    "text": "Le 15 janvier 1919, un immense réservoir de mélasse se rompt dans le North End. Il a fallu des semaines pour nettoyer les rues.",
+    "sourceName": "History.com",
+    "source": "https://www.history.com/this-day-in-history/January-15/molasses-floods-boston-streets"
+  },
+  {
+    "id": "groenland",
+    "category": "Animaux",
+    "teaser": "Quel vertébré peut vivre plusieurs siècles ?",
+    "title": "Le requin du Groenland vit au moins 272 ans",
+    "text": "Une datation au carbone 14 du cristallin, publiée en 2016, en fait le vertébré connu à la plus grande longévité.",
+    "sourceName": "Science, 2016 (PubMed)",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/27516602/"
+  },
+  {
+    "id": "guillotine",
+    "category": "Histoire",
+    "teaser": "De quand date la dernière exécution à la guillotine en France ?",
+    "title": "La guillotine a servi jusqu'en 1977",
+    "text": "La dernière exécution a lieu à Marseille le 10 septembre 1977, l'année de la sortie de Star Wars. La peine de mort est abolie en 1981.",
+    "sourceName": "History.com",
+    "source": "https://www.history.com/this-day-in-history/september-10/the-guillotine-falls-silent"
+  },
+  {
+    "id": "pluton",
+    "category": "Espace",
+    "teaser": "Depuis sa découverte, combien de tours du Soleil Pluton a-t-elle faits ?",
+    "title": "Pluton n'a pas encore bouclé un seul tour",
+    "text": "Son année dure environ 248 ans terrestres. Découverte en 1930, elle ne terminera son premier tour qu'en 2178.",
+    "sourceName": "NASA, fiche Pluton",
+    "source": "https://www.nasa.gov/wp-content/uploads/2009/12/pluto_lithograph.pdf"
+  },
+  {
+    "id": "arbres",
+    "category": "Nature",
+    "teaser": "Y a-t-il plus d'arbres sur Terre ou d'étoiles dans la Voie lactée ?",
+    "title": "Il y a plus d'arbres sur Terre que d'étoiles dans notre galaxie",
+    "text": "Une étude de 2015 estime à environ 3 000 milliards le nombre d'arbres sur la planète.",
+    "sourceName": "Nature, 2015",
+    "source": "https://www.nature.com/articles/nature.2015.18287"
+  },
+  {
+    "id": "koala",
+    "category": "Animaux",
+    "teaser": "Quel animal a des empreintes digitales presque comme les nôtres ?",
+    "title": "Les koalas ont des empreintes digitales très proches des nôtres",
+    "text": "Elles seraient apparues séparément chez eux et chez les primates, sans doute pour mieux agripper les branches.",
+    "sourceName": "PBS Nova",
+    "source": "https://www.pbs.org/wgbh/nova/article/koala-fingerprints/"
+  },
+  {
+    "id": "microondes",
+    "category": "Inventions",
+    "teaser": "Quelle friandise a mené à l'invention du four à micro-ondes ?",
+    "title": "Le micro-ondes est né d'une friandise fondue",
+    "text": "Vers 1945, l'ingénieur Percy Spencer remarque qu'une barre dans sa poche a fondu près d'un magnétron de radar.",
+    "sourceName": "IEEE Spectrum",
+    "source": "https://spectrum.ieee.org/a-history-of-the-microwave-oven"
+  },
+  {
+    "id": "postit",
+    "category": "Inventions",
+    "teaser": "Quelle colle « ratée » a fait le tour du monde ?",
+    "title": "Le Post-it vient d'une colle qui collait mal",
+    "text": "En 1968, Spencer Silver (3M) obtient un adhésif trop faible. Des années plus tard, son collègue Art Fry s'en sert pour ses marque-pages de chorale.",
+    "sourceName": "Lemelson-MIT",
+    "source": "https://lemelson.mit.edu/resources/art-fry-spencer-silver"
+  },
+  {
+    "id": "joconde",
+    "category": "Culture",
+    "teaser": "Quel peintre célèbre a été interrogé après le vol de la Joconde ?",
+    "title": "Picasso a été interrogé pour le vol de la Joconde",
+    "text": "Le tableau disparaît du Louvre en 1911. Picasso est mis hors de cause ; le voleur, un ancien vitrier du musée, n'est pris qu'environ deux ans plus tard.",
+    "sourceName": "Europeana",
+    "source": "https://europeana.eu/en/blog/did-picasso-steal-the-mona-lisa"
+  },
+  {
+    "id": "neptune",
+    "category": "Espace",
+    "teaser": "Quelle planète a été trouvée avec un crayon avant le télescope ?",
+    "title": "Neptune a été découverte par le calcul",
+    "text": "Des anomalies dans l'orbite d'Uranus permettent à Le Verrier de prédire sa position. En septembre 1846, elle est observée à moins d'un degré de là.",
+    "sourceName": "NASA",
+    "source": "https://www.nasa.gov/history/175-years-ago-astronomers-discover-neptune-the-eighth-planet"
+  },
+  {
+    "id": "saturne",
+    "category": "Espace",
+    "teaser": "Quelle planète flotterait dans une baignoire géante ?",
+    "title": "Saturne est moins dense que l'eau",
+    "text": "Sa densité moyenne est d'environ 0,69 g/cm³. L'image est théorique : une planète gazeuse ne tiendrait pas dans une baignoire.",
+    "sourceName": "BBC Sky at Night Magazine",
+    "source": "https://www.skyatnightmagazine.com/space-science/saturn-could-float-on-water"
+  },
+  {
+    "id": "meduse",
+    "category": "Animaux",
+    "teaser": "Quel animal sait remonter le cours de sa vie ?",
+    "title": "Une méduse peut retrouver sa jeunesse",
+    "text": "Blessée ou stressée, Turritopsis dohrnii peut revenir au stade de polype et recommencer son cycle. Elle reste mortelle face aux prédateurs.",
+    "sourceName": "Natural History Museum",
+    "source": "https://www.nhm.ac.uk/discover/immortal-jellyfish-secret-to-cheating-death.html"
+  },
+  {
+    "id": "cochondinde",
+    "category": "Culture",
+    "teaser": "Dans quel pays est-il interdit d'avoir un seul cochon d'Inde ?",
+    "title": "En Suisse, un cochon d'Inde ne doit pas vivre seul",
+    "text": "La protection des animaux impose aux espèces sociales des contacts avec leurs congénères.",
+    "sourceName": "SWI swissinfo.ch",
+    "source": "https://www.swissinfo.ch/eng/science/don-t-let-your-guinea-pig-get-lonely/965212"
+  },
+  {
+    "id": "kilogramme",
+    "category": "Sciences",
+    "teaser": "Qu'est devenu l'objet qui définissait le kilogramme ?",
+    "title": "Le kilogramme n'est plus défini par un objet",
+    "text": "Depuis le 20 mai 2019, il repose sur la constante de Planck, et non plus sur un cylindre de platine iridié conservé à Sèvres.",
+    "sourceName": "BIPM",
+    "source": "https://www.bipm.org/utils/fr/pdf/SI_FAQs_FR.pdf"
+  },
+  {
+    "id": "tetris",
+    "category": "Culture",
+    "teaser": "Sur quel écran sans graphismes Tetris est-il né ?",
+    "title": "Le premier Tetris était dessiné avec des caractères",
+    "text": "En 1984, à Moscou, Alexey Pajitnov le programme sur un ordinateur Electronika 60 : les blocs sont faits de crochets.",
+    "sourceName": "Tetris.com",
+    "source": "https://tetris.com/article/128/what-was-the-world-like-the-year-tetris-was-born"
+  },
+  {
+    "id": "apollo",
+    "category": "Espace",
+    "teaser": "Qui a popularisé l'expression « génie logiciel » ?",
+    "title": "Margaret Hamilton, derrière le logiciel d'Apollo",
+    "text": "Elle dirigeait l'équipe du logiciel de bord. Lors de l'alunissage d'Apollo 11, le système a abandonné les tâches secondaires et poursuivi l'essentiel.",
+    "sourceName": "Smithsonian, Air and Space Museum",
+    "source": "https://airandspace.si.edu/amp-stories/margaret-hamilton"
+  }
+]
